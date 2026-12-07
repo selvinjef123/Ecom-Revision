@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="ECom.Tests/ECom.Tests.csproj" />
+  <Project Path="ECom/ECom.csproj" />
+</Solution>

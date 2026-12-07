@@ -1,0 +1,6 @@
+@ECom_HostAddress = http://localhost:5068
+
+GET {{ECom_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

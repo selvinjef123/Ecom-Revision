@@ -1,0 +1,15 @@
+﻿# .NET
+bin/
+obj/
+.vs/
+*.user
+*.suo
+TestResults/
+# Angular / Node
+node_modules/
+dist/
+.angular/
+coverage/
+# Environment / OS
+.DS_Store
+Thumbs.db
