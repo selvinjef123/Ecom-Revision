@@ -1,44 +1,29 @@
 import { Component, OnInit, inject } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CategoryService } from '../../core/services/category.service';
 import { Category, CreateCategoryRequest } from '../../core/models/category.model';
+import { AlertBannerComponent } from '../../shared/components/alert-banner.component';
+import { TruncateTextPipe } from '../../shared/pipes/truncate-text.pipe';
 
 @Component({
   selector: 'app-category-list',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AlertBannerComponent, TruncateTextPipe],
   template: `
     <div style="padding: 1.5rem;">
       <h2>Categories</h2>
+      <app-alert-banner [message]="errorMessage" type="error" />
 
       <form (ngSubmit)="saveCategory()" style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem;">
-        <input
-          type="text"
-          [(ngModel)]="form.name"
-          name="name"
-          placeholder="Category Name"
-          required
-          style="padding: 0.5rem;"
-        />
-        <input
-          type="text"
-          [(ngModel)]="form.description"
-          name="description"
-          placeholder="Description (optional)"
-          style="padding: 0.5rem;"
-        />
-        <button type="submit" style="padding: 0.5rem 1rem;">
-          {{ editingId ? 'Update' : 'Add Category' }}
-        </button>
+        <input type="text" [(ngModel)]="form.name" name="name" placeholder="Category Name" required style="padding: 0.5rem;" />
+        <input type="text" [(ngModel)]="form.description" name="description" placeholder="Description" style="padding: 0.5rem;" />
+        <button type="submit" style="padding: 0.5rem 1rem;">{{ editingId ? 'Update' : 'Add Category' }}</button>
         @if (editingId) {
           <button type="button" (click)="resetForm()" style="padding: 0.5rem 1rem;">Cancel</button>
         }
       </form>
-
-      @if (errorMessage) {
-        <p style="color: #b91c1c;">{{ errorMessage }}</p>
-      }
 
       <table border="1" cellpadding="8" cellspacing="0" style="width: 100%; border-collapse: collapse;">
         <thead>
@@ -46,6 +31,7 @@ import { Category, CreateCategoryRequest } from '../../core/models/category.mode
             <th>ID</th>
             <th>Name</th>
             <th>Description</th>
+            <th>Products</th>
             <th>Actions</th>
           </tr>
         </thead>
@@ -54,16 +40,15 @@ import { Category, CreateCategoryRequest } from '../../core/models/category.mode
             <tr>
               <td>{{ cat.id }}</td>
               <td>{{ cat.name }}</td>
-              <td>{{ cat.description || '-' }}</td>
+              <td>{{ cat.description | truncateText:45 }}</td>
+              <td>{{ cat.productCount }}</td>
               <td>
                 <button (click)="editCategory(cat)" style="margin-right: 0.5rem;">Edit</button>
                 <button (click)="deleteCategory(cat.id)">Delete</button>
               </td>
             </tr>
           } @empty {
-            <tr>
-              <td colspan="4" style="text-align: center;">No categories found.</td>
-            </tr>
+            <tr><td colspan="5" style="text-align: center;">No categories found.</td></tr>
           }
         </tbody>
       </table>
@@ -99,7 +84,8 @@ export class CategoryListComponent implements OnInit {
           this.resetForm();
           this.loadCategories();
         },
-        error: (err) => (this.errorMessage = err.error?.message || 'Failed to update category')
+        error: (err: HttpErrorResponse) =>
+          (this.errorMessage = err.error?.message || 'Failed to update category')
       });
     } else {
       this.categoryService.create(this.form).subscribe({
@@ -107,7 +93,8 @@ export class CategoryListComponent implements OnInit {
           this.resetForm();
           this.loadCategories();
         },
-        error: (err) => (this.errorMessage = err.error?.message || 'Failed to create category')
+        error: (err: HttpErrorResponse) =>
+          (this.errorMessage = err.error?.message || 'Failed to create category')
       });
     }
   }

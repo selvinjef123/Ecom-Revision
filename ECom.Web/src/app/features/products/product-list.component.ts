@@ -1,63 +1,39 @@
 import { Component, OnInit, inject } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ProductService } from '../../core/services/product.service';
 import { CategoryService } from '../../core/services/category.service';
 import { Product, CreateProductRequest } from '../../core/models/product.model';
 import { Category } from '../../core/models/category.model';
+import { AlertBannerComponent } from '../../shared/components/alert-banner.component';
+import { HighlightPriceDirective } from '../../shared/directives/highlight-price.directive';
+import { TruncateTextPipe } from '../../shared/pipes/truncate-text.pipe';
 
 @Component({
   selector: 'app-product-list',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AlertBannerComponent, HighlightPriceDirective, TruncateTextPipe],
   template: `
     <div style="padding: 1.5rem;">
       <h2>Products</h2>
+      <app-alert-banner [message]="errorMessage" type="error" />
 
       <form (ngSubmit)="saveProduct()" style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem;">
-        <input
-          type="text"
-          [(ngModel)]="form.name"
-          name="name"
-          placeholder="Product Name"
-          required
-          style="padding: 0.5rem;"
-        />
-        <input
-          type="text"
-          [(ngModel)]="form.description"
-          name="description"
-          placeholder="Description"
-          style="padding: 0.5rem;"
-        />
-        <input
-          type="number"
-          [(ngModel)]="form.price"
-          name="price"
-          placeholder="Price"
-          min="0.01"
-          step="0.01"
-          required
-          style="padding: 0.5rem; width: 110px;"
-        />
+        <input type="text" [(ngModel)]="form.name" name="name" placeholder="Product Name" required style="padding: 0.5rem;" />
+        <input type="text" [(ngModel)]="form.description" name="description" placeholder="Description" style="padding: 0.5rem;" />
+        <input type="number" [(ngModel)]="form.price" name="price" placeholder="Price" min="0.01" step="0.01" required style="padding: 0.5rem; width: 110px;" />
         <select [(ngModel)]="form.categoryId" name="categoryId" required style="padding: 0.5rem;">
           <option [ngValue]="0" disabled>Select Category</option>
           @for (cat of categories; track cat.id) {
             <option [ngValue]="cat.id">{{ cat.name }}</option>
           }
         </select>
-
-        <button type="submit" style="padding: 0.5rem 1rem;">
-          {{ editingId ? 'Update' : 'Add Product' }}
-        </button>
+        <button type="submit" style="padding: 0.5rem 1rem;">{{ editingId ? 'Update' : 'Add Product' }}</button>
         @if (editingId) {
           <button type="button" (click)="resetForm()" style="padding: 0.5rem 1rem;">Cancel</button>
         }
       </form>
-
-      @if (errorMessage) {
-        <p style="color: #b91c1c;">{{ errorMessage }}</p>
-      }
 
       <table border="1" cellpadding="8" cellspacing="0" style="width: 100%; border-collapse: collapse;">
         <thead>
@@ -75,18 +51,16 @@ import { Category } from '../../core/models/category.model';
             <tr>
               <td>{{ prod.id }}</td>
               <td>{{ prod.name }}</td>
-              <td>{{ prod.categoryName || prod.categoryId }}</td>
-              <td>{{ prod.price | currency }}</td>
-              <td>{{ prod.description || '-' }}</td>
+              <td>{{ prod.categoryName }}</td>
+              <td [appHighlightPrice]="prod.price">{{ prod.price | currency }}</td>
+              <td>{{ prod.description | truncateText:40 }}</td>
               <td>
                 <button (click)="editProduct(prod)" style="margin-right: 0.5rem;">Edit</button>
                 <button (click)="deleteProduct(prod.id)">Delete</button>
               </td>
             </tr>
           } @empty {
-            <tr>
-              <td colspan="6" style="text-align: center;">No products found.</td>
-            </tr>
+            <tr><td colspan="6" style="text-align: center;">No products found.</td></tr>
           }
         </tbody>
       </table>
@@ -104,14 +78,8 @@ export class ProductListComponent implements OnInit {
   errorMessage = '';
 
   ngOnInit(): void {
-    this.loadCategories();
+    this.categoryService.getAll().subscribe({ next: (data) => (this.categories = data) });
     this.loadProducts();
-  }
-
-  loadCategories(): void {
-    this.categoryService.getAll().subscribe({
-      next: (data) => (this.categories = data)
-    });
   }
 
   loadProducts(): void {
@@ -131,7 +99,8 @@ export class ProductListComponent implements OnInit {
           this.resetForm();
           this.loadProducts();
         },
-        error: (err) => (this.errorMessage = err.error?.message || 'Failed to update product')
+        error: (err: HttpErrorResponse) =>
+          (this.errorMessage = err.error?.message || 'Failed to update product')
       });
     } else {
       this.productService.create(this.form).subscribe({
@@ -139,19 +108,15 @@ export class ProductListComponent implements OnInit {
           this.resetForm();
           this.loadProducts();
         },
-        error: (err) => (this.errorMessage = err.error?.message || 'Failed to create product')
+        error: (err: HttpErrorResponse) =>
+          (this.errorMessage = err.error?.message || 'Failed to create product')
       });
     }
   }
 
   editProduct(prod: Product): void {
     this.editingId = prod.id;
-    this.form = {
-      name: prod.name,
-      description: prod.description ?? '',
-      price: prod.price,
-      categoryId: prod.categoryId
-    };
+    this.form = { name: prod.name, description: prod.description ?? '', price: prod.price, categoryId: prod.categoryId };
   }
 
   deleteProduct(id: number): void {

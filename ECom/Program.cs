@@ -1,4 +1,5 @@
 using ECom.Data;
+using ECom.Repositories;
 using ECom.Services;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,6 +14,10 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 // Register HealthService
 builder.Services.AddScoped<IHealthService, HealthService>();
+builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<IProductService, ProductService>();
 
 // Configure CORS for Angular
 builder.Services.AddCors(options =>
