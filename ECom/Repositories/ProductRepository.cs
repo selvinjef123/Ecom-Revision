@@ -1,4 +1,5 @@
 using ECom.Data;
+using ECom.DTOs;
 using ECom.Entities;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,6 +17,46 @@ public class ProductRepository : IProductRepository
             .Include(p => p.Category)
             .OrderByDescending(p => p.Id)
             .ToListAsync();
+
+    public async Task<(IEnumerable<Product> Items, int TotalCount)> SearchPagedAsync(ProductQueryParams query)
+    {
+        var q = _context.Products
+            .AsNoTracking()
+            .Include(p => p.Category)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(query.Search))
+        {
+            var term = query.Search.Trim().ToLower();
+            q = q.Where(p => p.Name.ToLower().Contains(term) ||
+                             (p.Description != null && p.Description.ToLower().Contains(term)));
+        }
+
+        if (query.CategoryId.HasValue && query.CategoryId.Value > 0)
+            q = q.Where(p => p.CategoryId == query.CategoryId.Value);
+
+        if (query.MinPrice.HasValue)
+            q = q.Where(p => p.Price >= query.MinPrice.Value);
+
+        if (query.MaxPrice.HasValue)
+            q = q.Where(p => p.Price <= query.MaxPrice.Value);
+
+        q = query.SortBy?.ToLower() switch
+        {
+            "price_asc" => q.OrderBy(p => p.Price),
+            "price_desc" => q.OrderByDescending(p => p.Price),
+            "name" => q.OrderBy(p => p.Name),
+            _ => q.OrderByDescending(p => p.Id)
+        };
+
+        var page = Math.Max(1, query.Page);
+        var pageSize = Math.Clamp(query.PageSize, 1, 50);
+
+        var totalCount = await q.CountAsync();
+        var items = await q.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync();
+
+        return (items, totalCount);
+    }
 
     public async Task<Product?> GetByIdWithCategoryAsync(int id) =>
         await _context.Products
