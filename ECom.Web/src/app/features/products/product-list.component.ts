@@ -23,6 +23,7 @@ import { TruncateTextPipe } from '../../shared/pipes/truncate-text.pipe';
         <input type="text" [(ngModel)]="form.name" name="name" placeholder="Product Name" required style="padding: 0.5rem;" />
         <input type="text" [(ngModel)]="form.description" name="description" placeholder="Description" style="padding: 0.5rem;" />
         <input type="number" [(ngModel)]="form.price" name="price" placeholder="Price" min="0.01" step="0.01" required style="padding: 0.5rem; width: 110px;" />
+        <input type="number" [(ngModel)]="form.stockQuantity" name="stockQuantity" placeholder="Stock" min="0" step="1" required style="padding: 0.5rem; width: 90px;" />
         <select [(ngModel)]="form.categoryId" name="categoryId" required style="padding: 0.5rem;">
           <option [ngValue]="0" disabled>Select Category</option>
           @for (cat of categories; track cat.id) {
@@ -42,6 +43,7 @@ import { TruncateTextPipe } from '../../shared/pipes/truncate-text.pipe';
             <th>Name</th>
             <th>Category</th>
             <th>Price</th>
+            <th>Stock</th>
             <th>Description</th>
             <th>Actions</th>
           </tr>
@@ -53,6 +55,7 @@ import { TruncateTextPipe } from '../../shared/pipes/truncate-text.pipe';
               <td>{{ prod.name }}</td>
               <td>{{ prod.categoryName }}</td>
               <td [appHighlightPrice]="prod.price">{{ prod.price | currency }}</td>
+              <td>{{ prod.stockQuantity }}</td>
               <td>{{ prod.description | truncateText:40 }}</td>
               <td>
                 <button (click)="editProduct(prod)" style="margin-right: 0.5rem;">Edit</button>
@@ -60,7 +63,7 @@ import { TruncateTextPipe } from '../../shared/pipes/truncate-text.pipe';
               </td>
             </tr>
           } @empty {
-            <tr><td colspan="6" style="text-align: center;">No products found.</td></tr>
+            <tr><td colspan="7" style="text-align: center;">No products found.</td></tr>
           }
         </tbody>
       </table>
@@ -73,7 +76,7 @@ export class ProductListComponent implements OnInit {
 
   products: Product[] = [];
   categories: Category[] = [];
-  form: CreateProductRequest = { name: '', description: '', price: 0, categoryId: 0 };
+  form: CreateProductRequest = { name: '', description: '', price: 0, stockQuantity: 0, categoryId: 0 };
   editingId: number | null = null;
   errorMessage = '';
 
@@ -90,7 +93,7 @@ export class ProductListComponent implements OnInit {
   }
 
   saveProduct(): void {
-    if (!this.form.name.trim() || this.form.categoryId <= 0 || this.form.price <= 0) return;
+    if (!this.form.name.trim() || this.form.categoryId <= 0 || this.form.price <= 0 || this.form.stockQuantity < 0) return;
     this.errorMessage = '';
 
     if (this.editingId) {
@@ -116,7 +119,7 @@ export class ProductListComponent implements OnInit {
 
   editProduct(prod: Product): void {
     this.editingId = prod.id;
-    this.form = { name: prod.name, description: prod.description ?? '', price: prod.price, categoryId: prod.categoryId };
+    this.form = { name: prod.name, description: prod.description ?? '', price: prod.price, stockQuantity: prod.stockQuantity, categoryId: prod.categoryId };
   }
 
   deleteProduct(id: number): void {
@@ -129,6 +132,6 @@ export class ProductListComponent implements OnInit {
 
   resetForm(): void {
     this.editingId = null;
-    this.form = { name: '', description: '', price: 0, categoryId: 0 };
+    this.form = { name: '', description: '', price: 0, stockQuantity: 0, categoryId: 0 };
   }
 }

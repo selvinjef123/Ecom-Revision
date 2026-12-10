@@ -19,6 +19,11 @@ export const routes: Routes = [
       import('./features/portals/customer/customer-portal.component').then((m) => m.CustomerPortalComponent)
   },
   {
+    path: 'cart',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/cart/cart.component').then((m) => m.CartComponent)
+  },
+  {
     path: 'admin',
     canActivate: [authGuard, roleGuard('Admin')],
     loadComponent: () =>

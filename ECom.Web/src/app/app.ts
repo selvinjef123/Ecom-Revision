@@ -1,11 +1,13 @@
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
 import { RouterOutlet, RouterLink } from '@angular/router';
 import { AuthService } from './core/services/auth.service';
+import { CartService } from './core/services/cart.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink],
+  imports: [RouterOutlet, RouterLink, AsyncPipe],
   template: `
     <nav style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; background: #1e293b; color: white; font-family: system-ui, sans-serif;">
       <div style="display: flex; gap: 1.5rem; align-items: center;">
@@ -13,6 +15,9 @@ import { AuthService } from './core/services/auth.service';
         <a routerLink="/" style="color: #e2e8f0; text-decoration: none;">Health</a>
         @if (auth.isAuthenticated()) {
           <a routerLink="/customer" style="color: #e2e8f0; text-decoration: none;">Storefront</a>
+          <a routerLink="/cart" style="color: #38bdf8; text-decoration: none;">
+            Cart ({{ cartService.cartCount$ | async }})
+          </a>
           @if (auth.userRole() === 'Admin') {
             <a routerLink="/admin" style="color: #38bdf8; text-decoration: none;">Admin Portal</a>
           }
@@ -34,6 +39,13 @@ import { AuthService } from './core/services/auth.service';
     </main>
   `
 })
-export class App {
+export class App implements OnInit {
   auth = inject(AuthService);
+  cartService = inject(CartService);
+
+  ngOnInit(): void {
+    if (this.auth.isAuthenticated()) {
+      this.cartService.loadCart().subscribe();
+    }
+  }
 }

@@ -1,40 +1,56 @@
-import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { ProductService } from './product.service';
 import { environment } from '../../../environments/environment.development';
-import { Product, CreateProductRequest, ProductQueryParams, PagedResult } from '../models/product.model';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 
-@Injectable({ providedIn: 'root' })
-export class ProductService {
-  private http = inject(HttpClient);
-  private readonly baseUrl = `${environment.apiUrl}/products`;
+describe('ProductService', () => {
+  let service: ProductService;
+  let httpMock: HttpTestingController;
 
-  getAll(): Observable<Product[]> {
-    return this.http.get<Product[]>(this.baseUrl);
-  }
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()]
+    });
+    service = TestBed.inject(ProductService);
+    httpMock = TestBed.inject(HttpTestingController);
+  });
 
-  search(query: ProductQueryParams): Observable<PagedResult<Product>> {
-    let params = new HttpParams();
-    if (query.search) params = params.set('search', query.search);
-    if (query.categoryId) params = params.set('categoryId', query.categoryId);
-    if (query.minPrice != null) params = params.set('minPrice', query.minPrice);
-    if (query.maxPrice != null) params = params.set('maxPrice', query.maxPrice);
-    if (query.sortBy) params = params.set('sortBy', query.sortBy);
-    if (query.page) params = params.set('page', query.page);
-    if (query.pageSize) params = params.set('pageSize', query.pageSize);
+  afterEach(() => httpMock.verify());
 
-    return this.http.get<PagedResult<Product>>(`${this.baseUrl}/search`, { params });
-  }
+  it('should perform full CRUD HTTP requests', () => {
+    service.create({
+      name: 'Mouse',
+      price: 50,
+      stockQuantity: 10,
+      categoryId: 1
+    }).subscribe((res) => expect(res.id).toBe(1));
 
-  create(payload: CreateProductRequest): Observable<Product> {
-    return this.http.post<Product>(this.baseUrl, payload);
-  }
+    const postReq = httpMock.expectOne(`${environment.apiUrl}/products`);
+    expect(postReq.request.method).toBe('POST');
+    postReq.flush({
+      id: 1,
+      name: 'Mouse',
+      price: 50,
+      stockQuantity: 10,
+      categoryId: 1,
+      categoryName: 'Accessories'
+    });
 
-  update(id: number, payload: CreateProductRequest): Observable<void> {
-    return this.http.put<void>(`${this.baseUrl}/${id}`, payload);
-  }
+    service.update(1, {
+      name: 'Gaming Mouse',
+      price: 60,
+      stockQuantity: 8,
+      categoryId: 1
+    }).subscribe();
+    const putReq = httpMock.expectOne(`${environment.apiUrl}/products/1`);
+    expect(putReq.request.method).toBe('PUT');
+    putReq.flush(null);
 
-  delete(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${id}`);
-  }
-}
+    service.delete(1).subscribe();
+    const delReq = httpMock.expectOne(`${environment.apiUrl}/products/1`);
+    expect(delReq.request.method).toBe('DELETE');
+    delReq.flush(null);
+  });
+});
