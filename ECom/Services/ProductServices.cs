@@ -56,11 +56,25 @@ public class ProductService : IProductService
             Description = request.Description?.Trim(),
             Price = request.Price,
             StockQuantity = request.StockQuantity,
-            CategoryId = request.CategoryId
+            CategoryId = request.CategoryId,
+            Inventory = new Inventory
+            {
+                AvailableStock = request.StockQuantity,
+                ReorderLevel = 5,
+                LastUpdated = DateTime.UtcNow
+            }
         };
 
         var created = await _productRepo.AddAsync(product);
-        var dto = new ProductResponse(created.Id, created.Name, created.Description, created.Price, created.StockQuantity, created.CategoryId, category.Name);
+        var dto = new ProductResponse(
+            created.Id,
+            created.Name,
+            created.Description,
+            created.Price,
+            created.StockQuantity,
+            created.CategoryId,
+            category.Name
+        );
         return (dto, null);
     }
 
@@ -80,6 +94,22 @@ public class ProductService : IProductService
         product.StockQuantity = request.StockQuantity;
         product.CategoryId = request.CategoryId;
         product.UpdatedAt = DateTime.UtcNow;
+
+        if (product.Inventory is not null)
+        {
+            product.Inventory.AvailableStock = request.StockQuantity;
+            product.Inventory.LastUpdated = DateTime.UtcNow;
+        }
+        else
+        {
+            product.Inventory = new Inventory
+            {
+                ProductId = product.Id,
+                AvailableStock = request.StockQuantity,
+                ReorderLevel = 5,
+                LastUpdated = DateTime.UtcNow
+            };
+        }
 
         await _productRepo.UpdateAsync(product);
         return (true, null);

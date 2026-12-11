@@ -24,11 +24,42 @@ export const routes: Routes = [
     loadComponent: () => import('./features/cart/cart.component').then((m) => m.CartComponent)
   },
   {
+    path: 'checkout',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/checkout/checkout.component').then((m) => m.CheckoutComponent)
+  },
+  {
+    path: 'orders',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/orders/order-history.component').then((m) => m.OrderHistoryComponent)
+  },
+  {
+    path: 'orders/confirmation/:id',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/orders/order-confirmation.component').then((m) => m.OrderConfirmationComponent)
+  },
+  {
+    path: 'orders/:id',
+    canActivate: [authGuard],
+    loadComponent: () => import('./features/orders/order-details.component').then((m) => m.OrderDetailsComponent)
+  },
+  {
     path: 'admin',
     canActivate: [authGuard, roleGuard('Admin')],
     loadComponent: () =>
       import('./features/portals/admin/admin-portal.component').then((m) => m.AdminPortalComponent),
     children: [
+      {
+        path: 'dashboard',
+        loadComponent: () =>
+          import('./features/admin/dashboard/admin-dashboard.component').then((m) => m.AdminDashboardComponent)
+      },
+      {
+        path: 'inventory',
+        loadComponent: () =>
+          import('./features/admin/inventory/inventory-management.component').then((m) => m.InventoryManagementComponent)
+      },
       {
         path: 'categories',
         loadComponent: () =>
@@ -39,7 +70,7 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/products/product-list.component').then((m) => m.ProductListComponent)
       },
-      { path: '', redirectTo: 'products', pathMatch: 'full' }
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]
   },
   { path: '**', redirectTo: '' }

@@ -98,5 +98,15 @@ public class AppDbContext : DbContext
                   .HasForeignKey<Payment>(p => p.OrderId)
                   .OnDelete(DeleteBehavior.Cascade);
         });
+        modelBuilder.Entity<Inventory>(entity =>
+        {
+            entity.HasIndex(i => i.ProductId).IsUnique();
+            entity.HasIndex(i => i.AvailableStock);
+
+            entity.HasOne(i => i.Product)
+                  .WithOne(p => p.Inventory)
+                  .HasForeignKey<Inventory>(i => i.ProductId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
     }
 }

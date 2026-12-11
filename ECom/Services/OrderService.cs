@@ -50,6 +50,12 @@ public class OrderService : IOrderService
                 product.StockQuantity -= cartItem.Quantity;
                 product.UpdatedAt = DateTime.UtcNow;
 
+                if (product.Inventory is not null)
+                {
+                    product.Inventory.AvailableStock = product.StockQuantity;
+                    product.Inventory.LastUpdated = DateTime.UtcNow;
+                }
+
                 // Snapshot historical UnitPrice at the exact moment of checkout
                 var unitPrice = product.Price;
                 totalAmount += unitPrice * cartItem.Quantity;
@@ -142,6 +148,12 @@ public class OrderService : IOrderService
                 {
                     product.StockQuantity += item.Quantity;
                     product.UpdatedAt = DateTime.UtcNow;
+
+                    if (product.Inventory is not null)
+                    {
+                        product.Inventory.AvailableStock = product.StockQuantity;
+                        product.Inventory.LastUpdated = DateTime.UtcNow;
+                    }
                 }
             }
 

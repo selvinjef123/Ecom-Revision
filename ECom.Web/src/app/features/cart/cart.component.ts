@@ -48,7 +48,16 @@ import { AlertBannerComponent } from '../../shared/components/alert-banner.compo
 
           <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem;">
             <button (click)="clear()">Clear Cart</button>
-            <h3>Total ({{ cart.totalItems }} items): {{ cart.subtotal | currency }}</h3>
+
+            <div style="display: flex; align-items: center; gap: 1.25rem;">
+              <h3 style="margin: 0;">Total ({{ cart.totalItems }} items): {{ cart.subtotal | currency }}</h3>
+              <a
+                routerLink="/checkout"
+                style="padding: 0.6rem 1.25rem; background: #0284c7; color: white; text-decoration: none; border-radius: 6px; font-weight: 600;"
+              >
+                Proceed to Checkout
+              </a>
+            </div>
           </div>
         } @else {
           <p>Your shopping cart is empty. <a routerLink="/customer">Browse products</a>.</p>

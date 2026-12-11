@@ -111,6 +111,36 @@ namespace ECom.Migrations
                     b.ToTable("Categories");
                 });
 
+            modelBuilder.Entity("ECom.Entities.Inventory", b =>
+                {
+                    b.Property<int>("InventoryId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("InventoryId"));
+
+                    b.Property<int>("AvailableStock")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("LastUpdated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ReorderLevel")
+                        .HasColumnType("int");
+
+                    b.HasKey("InventoryId");
+
+                    b.HasIndex("AvailableStock");
+
+                    b.HasIndex("ProductId")
+                        .IsUnique();
+
+                    b.ToTable("Inventory");
+                });
+
             modelBuilder.Entity("ECom.Entities.Order", b =>
                 {
                     b.Property<int>("Id")
@@ -348,6 +378,17 @@ namespace ECom.Migrations
                     b.Navigation("Product");
                 });
 
+            modelBuilder.Entity("ECom.Entities.Inventory", b =>
+                {
+                    b.HasOne("ECom.Entities.Product", "Product")
+                        .WithOne("Inventory")
+                        .HasForeignKey("ECom.Entities.Inventory", "ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("ECom.Entities.Order", b =>
                 {
                     b.HasOne("ECom.Entities.User", "User")
@@ -415,6 +456,11 @@ namespace ECom.Migrations
                     b.Navigation("OrderItems");
 
                     b.Navigation("Payment");
+                });
+
+            modelBuilder.Entity("ECom.Entities.Product", b =>
+                {
+                    b.Navigation("Inventory");
                 });
 #pragma warning restore 612, 618
         }

@@ -16,6 +16,7 @@ import { CartService } from './core/services/cart.service';
         @if (auth.isAuthenticated()) {
           <a routerLink="/customer" style="color: #e2e8f0; text-decoration: none;">Storefront</a>
           <a routerLink="/cart" style="color: #38bdf8; text-decoration: none;">
+          <a routerLink="/orders" style="color: #e2e8f0; text-decoration: none;">My Orders</a>
             Cart ({{ cartService.cartCount$ | async }})
           </a>
           @if (auth.userRole() === 'Admin') {
