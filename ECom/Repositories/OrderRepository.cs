@@ -36,6 +36,14 @@ public class OrderRepository : IOrderRepository
                 .ThenInclude(oi => oi.Product)
             .Include(o => o.Payment)
             .FirstOrDefaultAsync(o => o.Id == orderId);
+    public async Task<IEnumerable<Order>> GetAllWithDetailsAsync() =>
+    await _context.Orders
+        .AsNoTracking()
+        .Include(o => o.OrderItems)
+            .ThenInclude(oi => oi.Product)
+        .Include(o => o.Payment)
+        .OrderByDescending(o => o.OrderDate)
+        .ToListAsync();
 
     public async Task SaveChangesAsync() => await _context.SaveChangesAsync();
 }

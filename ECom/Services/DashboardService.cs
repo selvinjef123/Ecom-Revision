@@ -24,7 +24,7 @@ public class DashboardService : IDashboardService
         var totalSales = activeOrders.Sum(o => o.TotalAmount);
         var totalOrders = orders.Count;
         var totalProducts = await _context.Products.CountAsync();
-        var totalCustomers = await _context.Users.CountAsync(u => u.Role == Role.Customer);
+        var totalCustomers = await _context.Users.CountAsync(u => u.Role == UserRole.Customer); 
 
         var inventories = await _context.Inventories.AsNoTracking().ToListAsync();
         var lowStockCount = inventories.Count(i => i.AvailableStock > 0 && i.AvailableStock <= i.ReorderLevel);

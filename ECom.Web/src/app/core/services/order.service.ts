@@ -17,11 +17,19 @@ export class OrderService {
     return this.http.get<Order[]>(this.baseUrl);
   }
 
+  getAllOrders(): Observable<Order[]> {
+    return this.http.get<Order[]>(`${this.baseUrl}/all`);
+  }
+
   getOrderById(id: number): Observable<Order> {
     return this.http.get<Order>(`${this.baseUrl}/${id}`);
   }
 
   cancelOrder(id: number): Observable<Order> {
     return this.http.post<Order>(`${this.baseUrl}/${id}/cancel`, {});
+  }
+
+  updateOrderStatus(id: number, status: string): Observable<Order> {
+    return this.http.patch<Order>(`${this.baseUrl}/${id}/status`, { status });
   }
 }

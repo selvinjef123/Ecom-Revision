@@ -27,7 +27,7 @@ public class DashboardServiceTests
             new Inventory { InventoryId = 1, ProductId = 1, AvailableStock = 2, ReorderLevel = 5 },
             new Inventory { InventoryId = 2, ProductId = 2, AvailableStock = 0, ReorderLevel = 5 }
         );
-        context.Users.Add(new User { Id = 1, FullName = "Cust 1", Email = "c1@ecom.com", Role = Role.Customer });
+        context.Users.Add(new User { Id = 1, FullName = "Cust 1", Email = "c1@ecom.com", Role = UserRole.Customer });
 
         context.Orders.AddRange(
             new Order

@@ -9,4 +9,5 @@ public interface IOrderService
     Task<(OrderResponse? Data, string? Error, bool Forbidden)> GetOrderByIdAsync(int userId, int orderId, bool isAdmin = false);
     Task<(OrderResponse? Data, string? Error, bool Forbidden)> CancelOrderAsync(int userId, int orderId);
     Task<(OrderResponse? Data, string? Error)> UpdateOrderStatusAsync(int orderId, string newStatus);
+    Task<IEnumerable<OrderResponse>> GetAllOrdersAsync();
 }

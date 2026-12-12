@@ -9,5 +9,6 @@ public interface IOrderRepository
     Task<Order> AddAsync(Order order);
     Task<IEnumerable<Order>> GetByUserIdAsync(int userId);
     Task<Order?> GetByIdWithDetailsAsync(int orderId);
+    Task<IEnumerable<Order>> GetAllWithDetailsAsync();
     Task SaveChangesAsync();
 }

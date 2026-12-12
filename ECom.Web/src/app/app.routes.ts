@@ -70,6 +70,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/products/product-list.component').then((m) => m.ProductListComponent)
       },
+      {
+     path: 'orders',
+     loadComponent: () =>
+       import('./features/admin/orders/admin-orders.component').then((m) => m.AdminOrdersComponent)
+   },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]
   },
